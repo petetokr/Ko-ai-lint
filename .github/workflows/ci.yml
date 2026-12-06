@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: Unit tests
+        run: python -m pytest
+      - name: CLI smoke test
+        run: |
+          ko-ai-lint --version
+          ko-ai-lint rules --markdown > /dev/null
+          ko-ai-lint stats examples/edited.md
+
+  dogfood:
+    name: dogfood
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+
+      - name: A clean document stays clean
+        run: ko-ai-lint check examples/edited.md examples/report.html --strict
+
+      - name: A generated draft is caught
+        run: |
+          set +e
+          ko-ai-lint check examples/ai-draft.md --strict --quiet
+          code=$?
+          set -e
+          if [ "$code" -ne 1 ]; then
+            echo "expected exit code 1, got $code"
+            exit 1
+          fi
+
+      - name: This repository's own READMEs pass their rules
+        run: ko-ai-lint text README.md README.ko.md --strict
+
+      - name: GitHub annotations render
+        run: ko-ai-lint check examples/sloppy-page.html --format github || true
