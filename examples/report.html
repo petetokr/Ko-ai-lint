@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>결제 실패 로그 조사 결과</title>
+<style>
+  :root {
+    --ink: #1b1b18;
+    --muted: #5b5b53;
+    --rule: #d8d5cc;
+    --paper: #faf8f3;
+  }
+  body {
+    margin: 0 auto;
+    padding: 48px 20px 72px;
+    max-width: 720px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  h1 { font-size: 28px; line-height: 1.3; margin: 0 0 8px; letter-spacing: -0.01em; }
+  h2 { font-size: 18px; margin: 40px 0 12px; padding-top: 12px; border-top: 1px solid var(--rule); }
+  p { margin: 0 0 14px; }
+  .meta { color: #4a4a43; font-size: 13px; margin-bottom: 32px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 12px 0 20px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--rule); }
+  th { font-weight: 600; color: var(--muted); }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+  <h1>결제 실패 로그 조사 결과</h1>
+  <p class="meta">2026년 3월 12일 · 결제팀</p>
+
+  <p>3일 동안 결제 실패 로그 1,240건을 확인했다. 실패의 62%는 카드 한도 초과였고, 나머지는 은행 점검 시간과 겹쳤다.</p>
+
+  <h2>원인별 분포</h2>
+  <table>
+    <thead>
+      <tr><th>원인</th><th>건수</th><th>비중</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>카드 한도 초과</td><td class="num">769</td><td class="num">62%</td></tr>
+      <tr><td>은행 점검 시간</td><td class="num">388</td><td class="num">31%</td></tr>
+      <tr><td>기타</td><td class="num">83</td><td class="num">7%</td></tr>
+    </tbody>
+  </table>
+
+  <p>한도 초과는 사용자가 결제 금액을 낮추면 바로 풀린다. 은행 점검은 우리가 할 수 있는 일이 없다. 실패가 새벽 2시에서 4시 사이에 몰렸고, 그 시간대 결제는 다음 날 오전에 다시 시도되는 경우가 많았다.</p>
+
+  <h2>다음 배포에서 바꾸는 것</h2>
+  <p>문구를 원인별로 나눈다. 한도 초과에는 금액 조정 안내를, 점검 시간에는 재시도 시각을 넣는다.</p>
+</body>
+</html>
